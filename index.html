@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d18">
+<title>VidSave</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d18;
+  --card:#161625;
+  --surface:#1e1e30;
+  --border:#2d2d45;
+  --accent:#7c6fff;
+  --green:#3ddc84;
+  --pink:#ff5f7e;
+  --text:#f2f2ff;
+  --muted:#7777aa;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:40px;
+}
+
+/* BG glow */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 10%,rgba(124,111,255,.12) 0%,transparent 55%),
+    radial-gradient(ellipse at 80% 90%,rgba(255,95,126,.08) 0%,transparent 55%);
+  pointer-events:none;z-index:0;
+}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:99;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px 20px;
+  background:rgba(13,13,24,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-size:1.5rem;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--accent),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo b{-webkit-text-fill-color:var(--green);}
+
+/* MAIN */
+main{position:relative;z-index:1;padding:28px 16px 0;}
+
+.hero-text{text-align:center;margin-bottom:24px;}
+.hero-text h1{
+  font-size:1.75rem;font-weight:900;line-height:1.25;margin-bottom:8px;
+}
+.hero-text h1 span{
+  background:linear-gradient(135deg,var(--accent),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-text p{font-size:.85rem;color:var(--muted);line-height:1.7;}
+
+/* INPUT CARD */
+.input-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 8px 40px rgba(0,0,0,.35);
+}
+.input-group{
+  display:flex;flex-direction:column;gap:10px;margin-bottom:14px;
+}
+.url-box{
+  display:flex;gap:8px;align-items:center;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+  transition:border-color .2s;
+}
+.url-box:focus-within{border-color:var(--accent);}
+.url-box input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-family:'Cairo',sans-serif;
+  font-size:.9rem;direction:ltr;min-width:0;
+}
+.url-box input::placeholder{color:var(--muted);font-size:.82rem;}
+.clear-btn{
+  background:none;border:none;color:var(--muted);
+  font-size:1.1rem;cursor:pointer;padding:0 4px;
+  display:none;
+}
+.clear-btn.show{display:block;}
+
+.go-btn{
+  width:100%;
+  background:linear-gradient(135deg,var(--accent),#a78bfa);
+  color:#fff;border:none;border-radius:14px;
+  padding:15px;font-family:'Cairo',sans-serif;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  box-shadow:0 6px 20px rgba(124,111,255,.4);
+  transition:opacity .2s,transform .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.go-btn:active{transform:scale(.97);}
+.go-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* PLATFORMS */
+.platforms{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:none;
+}
+.platforms::-webkit-scrollbar{display:none;}
+.plat{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:6px 12px;
+  font-size:.75rem;font-weight:700;color:var(--muted);
+  cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;
+}
+.plat:active{transform:scale(.95);}
+.plat.active,.plat:hover{border-color:var(--accent);color:var(--text);}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* STATES */
+.state{display:none;}
+.state.on{display:block;animation:fadeUp .3s ease;}
+
+/* ERROR */
+.err-card{
+  background:rgba(255,95,126,.08);
+  border:1px solid rgba(255,95,126,.3);
+  border-radius:14px;padding:16px;text-align:center;
+  color:#ff8fa0;font-size:.88rem;line-height:1.6;
+}
+
+/* LOADING */
+.loading-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:32px 20px;text-align:center;
+}
+.spinner{
+  width:44px;height:44px;
+  border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;margin:0 auto 16px;
+  animation:spin .8s linear infinite;
+}
+.ld-txt{color:var(--muted);font-size:.88rem;}
+.ld-sub{color:var(--accent);font-size:.8rem;margin-top:4px;}
+
+/* RESULT CARD */
+.result-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.3);
+}
+.vid-banner{
+  position:relative;width:100%;
+  background:linear-gradient(135deg,var(--accent),var(--pink));
+  overflow:hidden;
+}
+.vid-thumb{
+  width:100%;height:200px;object-fit:cover;display:block;
+  opacity:.95;
+}
+.thumb-fallback{
+  width:100%;height:200px;
+  background:linear-gradient(135deg,#1e1e40,#2d1a3d);
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;
+}
+.platform-badge{
+  position:absolute;top:10px;right:10px;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  border-radius:100px;padding:4px 10px;
+  font-size:.72rem;font-weight:700;color:#fff;
+}
+.vid-info{padding:16px;}
+.vid-title{
+  font-size:.95rem;font-weight:700;line-height:1.5;
+  margin-bottom:10px;color:var(--text);
+}
+.vid-meta{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;
+}
+.meta-chip{
+  display:flex;align-items:center;gap:5px;
+  background:var(--surface);border-radius:100px;
+  padding:5px 10px;font-size:.72rem;color:var(--muted);
+}
+.meta-chip span{color:var(--text);font-weight:600;}
+
+/* QUALITY BUTTONS */
+.quality-label{
+  font-size:.78rem;font-weight:700;color:var(--muted);
+  margin-bottom:10px;padding-top:4px;
+}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.q-grid.audio{grid-template-columns:1fr;}
+.qbtn{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:13px;padding:12px 14px;
+  cursor:pointer;transition:all .2s;
+  font-family:'Cairo',sans-serif;color:var(--text);
+  text-align:right;
+}
+.qbtn:active{transform:scale(.97);}
+.qbtn:hover,.qbtn:focus{border-color:var(--green);background:rgba(61,220,132,.06);}
+.qbtn:disabled{opacity:.5;cursor:not-allowed;}
+.qbtn .qi{font-size:1.3rem;flex-shrink:0;}
+.qbtn .qtext{flex:1;}
+.qbtn .ql{font-size:.9rem;font-weight:700;display:block;}
+.qbtn .qs{font-size:.7rem;color:var(--muted);display:block;margin-top:1px;}
+.qbtn .qsize{
+  font-size:.7rem;color:var(--green);font-weight:700;
+  background:rgba(61,220,132,.1);border-radius:6px;
+  padding:2px 6px;white-space:nowrap;flex-shrink:0;
+}
+
+/* PROGRESS */
+.prog-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;margin-top:12px;
+  display:none;
+}
+.prog-card.show{display:block;animation:fadeUp .3s ease;}
+.prog-title{font-size:.88rem;font-weight:700;margin-bottom:4px;}
+.prog-sub{font-size:.76rem;color:var(--muted);margin-bottom:14px;}
+.prog-track{background:var(--surface);border-radius:100px;height:10px;overflow:hidden;margin-bottom:8px;}
+.prog-fill{
+  height:100%;width:0%;border-radius:100px;
+  background:linear-gradient(90deg,var(--accent),var(--green));
+  transition:width .4s ease;
+}
+.prog-pct{font-size:.76rem;color:var(--accent);text-align:left;direction:ltr;}
+
+/* TIPS */
+.tip-card{
+  background:rgba(124,111,255,.07);border:1px solid rgba(124,111,255,.2);
+  border-radius:14px;padding:14px;margin-top:12px;
+  font-size:.78rem;color:var(--muted);line-height:1.7;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.tip-icon{font-size:1.1rem;flex-shrink:0;margin-top:2px;}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:1;
+  text-align:center;padding:32px 20px 0;
+  color:var(--muted);font-size:.75rem;line-height:1.8;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Vid<b>Save</b></div>
+</nav>
+
+<main>
+  <div class="hero-text">
+    <h1>نزّل الفيديوهات المسموح بها<br><span>بلمسة واحدة</span></h1>
+    <p>يوتيوب · فيسبوك · انستقرام · تيك توك وأكثر</p>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-card">
+    <div class="input-group">
+      <div class="url-box">
+        <input id="urlInput" type="url" inputmode="url"
+          placeholder="الصق رابط الفيديو هنا..." autocomplete="off" autocorrect="off" spellcheck="false"/>
+        <button class="clear-btn" id="clearBtn" onclick="clearInput()">✕</button>
+      </div>
+      <button class="go-btn" id="goBtn" onclick="go()">
+        <span>🔍</span> تحليل الفيديو
+      </button>
+    </div>
+    <div class="platforms">
+      <div class="plat" onclick="p('https://www.youtube.com/watch?v=dQw4w9WgXcQ')"><div class="pdot" style="background:#f00"></div>يوتيوب</div>
+      <div class="plat" onclick="p('https://www.facebook.com/watch/?v=123')"><div class="pdot" style="background:#1877f2"></div>فيسبوك</div>
+      <div class="plat" onclick="p('https://www.instagram.com/p/example/')"><div class="pdot" style="background:#e1306c"></div>انستقرام</div>
+      <div class="plat" onclick="p('https://www.tiktok.com/@user/video/123')"><div class="pdot" style="background:#69C9D0"></div>تيك توك</div>
+      <div class="plat" onclick="p('https://twitter.com/user/status/123')"><div class="pdot" style="background:#1da1f2"></div>تويتر</div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="state" id="stErr">
+    <div class="err-card" id="errMsg"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="state" id="stLoad">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="ld-txt" id="ldTxt">جاري تحليل الرابط...</div>
+      <div class="ld-sub" id="ldSub">قد يستغرق بضع ثوانٍ</div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="state" id="stRes">
+    <div class="result-card">
+      <div class="vid-banner">
+        <div id="thumbArea" class="thumb-fallback">🎬</div>
+        <div class="platform-badge" id="platBadge">فيديو</div>
+      </div>
+      <div class="vid-info">
+        <div class="vid-title" id="vTitle">—</div>
+        <div class="vid-meta">
+          <div class="meta-chip">⏱ مدة: <span id="vDur">—</span></div>
+          <div class="meta-chip" id="vSizeChip" style="display:none">💾 حجم: <span id="vSize">—</span></div>
+        </div>
+
+        <div class="quality-label">📥 اختر الجودة للتنزيل</div>
+        <div class="q-grid" id="qGrid"></div>
+        <div class="q-grid audio" id="qAudio"></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="prog-card" id="progCard">
+      <div class="prog-title" id="progTitle">جاري التنزيل...</div>
+      <div class="prog-sub" id="progSub">يرجى الانتظار</div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-pct" id="progPct">0%</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">💡</div>
+      <div>نزّل فقط المحتوى الذي تملك حق تنزيله. قد يستغرق تجهيز الملف بعض الوقت.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  VidSave © 2025 · للاستخدام الشخصي فقط<br>
+  يوتيوب · فيسبوك · انستقرام · تيك توك · تويتر · Vimeo
+</footer>
+
+<script>
+const $=id=>document.getElementById(id); let current=null;
+function showOnly(id){for(const s of ['stErr','stLoad','stRes']) $(s).classList.toggle('on',s===id);}
+function clearInput(){$('urlInput').value='';$('clearBtn').classList.remove('show');showOnly(null);}
+function p(url){$('urlInput').value=url;$('clearBtn').classList.add('show');}
+function showErr(msg){$('errMsg').textContent=msg;showOnly('stErr');}
+$('urlInput').addEventListener('input',()=>{$('clearBtn').classList.toggle('show',!!$('urlInput').value);});
+$('urlInput').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+async function go(){const url=$('urlInput').value.trim();if(!url)return showErr('أدخل رابط الفيديو');$('goBtn').disabled=true;showOnly('stLoad');try{const r=await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);current=url;$('vTitle').textContent=d.title;$('vDur').textContent=d.duration==null?'غير محدد':Math.floor(d.duration/60)+':'+String(Math.floor(d.duration%60)).padStart(2,'0');$('platBadge').textContent=d.platform;const area=$('thumbArea');area.replaceChildren();if(d.thumbnail){const img=document.createElement('img');img.className='vid-thumb';img.src=d.thumbnail;img.alt='صورة الفيديو';img.referrerPolicy='no-referrer';area.append(img);}else area.textContent='🎬';$('qGrid').replaceChildren();$('qAudio').replaceChildren();for(const q of d.heights) addButton(q+'p',String(q),'qGrid');if(d.audio)addButton('MP3','audio','qAudio');$('progCard').classList.remove('show');showOnly('stRes');}catch(e){showErr(e.message||'تعذر تحليل الرابط');}finally{$('goBtn').disabled=false;}}
+function addButton(label,quality,grid){const b=document.createElement('button');b.className='qbtn';b.textContent='⬇ '+label;b.onclick=()=>download(quality);$(grid).append(b);}
+async function download(quality){const buttons=document.querySelectorAll('.qbtn');buttons.forEach(b=>b.disabled=true);$('progCard').classList.add('show');$('progTitle').textContent='جاري تجهيز الملف';$('progSub').textContent='قد يستغرق بعض الوقت';$('progPct').textContent='';$('progFill').style.width='0%';try{const r=await fetch('/api/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:current,quality})});const d=await r.json();if(!r.ok)throw Error(d.error);const a=document.createElement('a');a.href=d.download;a.download='';document.body.append(a);a.click();a.remove();$('progTitle').textContent='الملف جاهز';$('progSub').textContent='تم طلب التنزيل من المتصفح';$('progFill').style.width='100%';}catch(e){$('progTitle').textContent='تعذر التنزيل';$('progSub').textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}}
+</script></body></html>
